@@ -1,0 +1,112 @@
+# PatchAudit services:
+#   vllm      (GPU)  base Qwen3-14B + the LoRA adapters, served OpenAI-compatibly as model names
+#                    "phase1" (Phase-1 classifier) and "phase2" (Phase-2 agent).
+#   mcp-func  (CPU)  MCP code-search server: extract_function_with_info  (:8901).
+#   mcp-var   (CPU)  MCP code-search server: search_variable             (:8902).
+#   analysis  (CPU)  Joern + CodeQL + Semgrep + Phase 1 -> Phase-2 agent -> Phase-3 judge (tools/run_case.sh).
+#
+# `analysis` connects to the MCP servers by URL. The Phase-3 judge calls the OpenAI API (OPENAI_API_KEY), so
+# `analysis` needs egress.
+#
+# Typical use:
+#   docker compose up -d vllm                                                # model server (first start downloads Qwen/Qwen3-14B)
+#   OPENAI_API_KEY=sk-... docker compose run --rm analysis /cases/case_CVE-2026-44889 all
+# If `docker compose` cannot attach GPUs (e.g. rootless Docker with CDI), start the model with
+# tools/vllm_server.sh and point VLLM_BASE_URL at it.
+services:
+  # ---- model server (GPU) -----------------------------------------------------------------------
+  vllm:
+    image: vllm/vllm-openai:v0.8.5.post1
+    command: >
+      --model ${BASE_MODEL:-Qwen/Qwen3-14B}
+      --enable-lora --lora-modules phase2=/lora/phase2 phase1=/lora/phase1 --max-lora-rank 32 --max-loras 2
+      --tensor-parallel-size ${TP:-2}
+      --max-model-len ${MAX_LEN:-32768}
+      --gpu-memory-utilization ${GPU_UTIL:-0.90}
+      --enable-reasoning --reasoning-parser deepseek_r1
+    environment:
+      HF_HUB_OFFLINE: ${HF_OFFLINE:-0}       # 1 = never download (base model must already be in HF_CACHE)
+      TRANSFORMERS_OFFLINE: ${HF_OFFLINE:-0}
+    volumes:
+      # host HF cache (base model) and the adapters served as "phase1" / "phase2"
+      - ${HF_CACHE:-~/.cache/huggingface}:/root/.cache/huggingface
+      - ../models/phase2_lora:/lora/phase2:ro
+      - ../models/phase1_lora:/lora/phase1:ro
+    ports:
+      - "${VLLM_PORT:-8000}:8000"
+    shm_size: "16gb"
+    # GPU access via the NVIDIA container runtime
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  # ---- MCP code-search servers -----------------------------------------------------------------
+  mcp-func:
+    image: patchaudit-analysis:latest
+    build: { context: .., dockerfile: docker/Dockerfile }
+    entrypoint: ["python3", "/patchaudit/tools/agent/extract_function_mcp.py"]
+    environment:
+      MCP_TRANSPORT: streamable-http
+      FASTMCP_HOST: 0.0.0.0
+      FASTMCP_PORT: "8901"
+      FUNCTION_CODE_DIR: /patchaudit/tools/agent/function_code_examples   # function-index cache
+      COMMITS_JSON_PATH: /patchaudit/tools/agent/commits_global.json
+      BASE_REPOS_PATH: /repos
+    volumes:
+      - ${REPOS_DIR:-../repos}:/repos:ro
+    ports: ["${MCP_FUNC_PORT:-8901}:8901"]
+
+  mcp-var:
+    image: patchaudit-analysis:latest
+    build: { context: .., dockerfile: docker/Dockerfile }
+    entrypoint: ["python3", "/patchaudit/tools/agent/extract_var_mcp.py"]
+    environment:
+      MCP_TRANSPORT: streamable-http
+      FASTMCP_HOST: 0.0.0.0
+      FASTMCP_PORT: "8902"
+      COMMITS_JSON_PATH: /patchaudit/tools/agent/commits_global.json
+      BASE_REPOS_PATH: /repos
+    volumes:
+      - ${REPOS_DIR:-../repos}:/repos:ro
+    ports: ["${MCP_VAR_PORT:-8902}:8902"]
+
+  # ---- the pipeline driver (invoked per-case) ---------------------------------------------------
+  analysis:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: patchaudit-analysis:latest
+    environment:
+      AGENT_MODE: planning
+      VLLM_BASE_URL: ${VLLM_BASE_URL:-http://vllm:8000/v1}
+      JUDGE_BACKEND: ${JUDGE_BACKEND:-openai}
+      JUDGE_MODEL: ${JUDGE_MODEL:-gpt-5}
+      PHASE1_MODEL: ${PHASE1_MODEL:-phase1}                        # served Phase-1 model name ("" disables Phase 1)
+      PHASE1_CONF_THRESHOLD: ${PHASE1_CONF_THRESHOLD:-0.85}       # Phase-1 confidence threshold
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      MAXDEPTH: ${MAXDEPTH:-3}
+      # MCP server URLs (unset = run_agent spawns them as subprocesses)
+      MCP_FUNC_URL: ${MCP_FUNC_URL:-http://mcp-func:8901/mcp}
+      MCP_VAR_URL: ${MCP_VAR_URL:-http://mcp-var:8902/mcp}
+      FUNCTION_CODE_DIR: /patchaudit/tools/agent/function_code_examples
+      # per-case timeouts (seconds)
+      INDEX_TIMEOUT: ${INDEX_TIMEOUT:-150}
+      CODEQL_QUERY_TIMEOUT: ${CODEQL_QUERY_TIMEOUT:-60}
+    volumes:
+      - ../examples:/cases                          # cases dir
+      - ${REPOS_DIR:-../repos}:/repos:ro            # cloned target repos (case.json repo_path -> /repos/<repo>)
+      - codeql-dbs:/patchaudit/_codeql_cache
+    depends_on:
+      - vllm
+      - mcp-func
+      - mcp-var
+    # invoked per case:  docker compose run --rm analysis /cases/<case_dir> all
+    entrypoint: ["/patchaudit/tools/run_case.sh"]
+    command: ["--help"]
+
+volumes:
+  codeql-dbs:

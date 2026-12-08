@@ -1,0 +1,32 @@
+# This GitHub copy carries the code and BadPatch-Bench only. Everything below is distributed with the
+# Zenodo record (https://doi.org/10.5281/zenodo.23654079): model weights, measurement-study data,
+# zero-day proofs-of-concept, our own evaluation run, and the pre-built analysis image.
+
+# Fine-tuned LoRA weights and tokenizer copies (only adapter_config.json is kept)
+models/*/*
+!models/*/adapter_config.json
+
+# Measurement-study data and figure/table scripts (Sections 2 and 6)
+data/reproduce/
+data/generate_table1.py
+
+# Zero-day proofs-of-concept
+data/zero_day_pocs/
+
+# Our recorded runs (evaluation results and per-example traces)
+evaluation_reproduction/llm_responses_*/
+evaluation_reproduction/*.summary.jsonl
+evaluation_reproduction/run_benchmark.py
+examples/*/runs/
+
+# Function-index cache of the shipped examples (rebuilt from the repository at run time)
+tools/agent/function_code_examples/
+
+# Runtime
+__pycache__/
+*.pyc
+repos/
+bench_cases/
+out/
+.venv*/
+venv/

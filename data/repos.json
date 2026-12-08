@@ -1,0 +1,250 @@
+{
+ "01org/tpm2.0-tools": {
+  "url": "https://github.com/01org/tpm2.0-tools.git",
+  "head_at_our_run": "ae7994952f6ab16af3d9b76452a2f84c28585aa6"
+ },
+ "acassen/keepalived": {
+  "url": "https://github.com/acassen/keepalived.git",
+  "head_at_our_run": "6d6194307e11a3d55870633fe00a50b56db7e3b8"
+ },
+ "aerospike/aerospike-client-java": {
+  "url": "https://github.com/aerospike/aerospike-client-java.git",
+  "head_at_our_run": "9d1f99a66f6590a3c489f6b0dd1589adcb8a1c12"
+ },
+ "aio-libs/aiohttp": {
+  "url": "https://github.com/aio-libs/aiohttp.git",
+  "head_at_our_run": "5da6d53032d59a08faeba2fab96361864c817faa"
+ },
+ "alandekok/freeradius-server": {
+  "url": "https://github.com/alandekok/freeradius-server.git",
+  "head_at_our_run": "c3d6470ab0880255504a11040fee0aff391ea372"
+ },
+ "bagder/curl": {
+  "url": "https://github.com/bagder/curl.git",
+  "head_at_our_run": "04bfe8fbbf552a3baf38c629bf9dd59916b3c559"
+ },
+ "bitcoin/bitcoin": {
+  "url": "https://github.com/bitcoin/bitcoin.git",
+  "head_at_our_run": "f3fec67c3eeb27d5be1bc9d57ca737b74fcd762d"
+ },
+ "bluez/bluez": {
+  "url": "https://github.com/bluez/bluez.git",
+  "head_at_our_run": "61a2b3d93897b04fb921a4fb229c0831d13807a8"
+ },
+ "bmaltais/kohya_ss": {
+  "url": "https://github.com/bmaltais/kohya_ss.git",
+  "head_at_our_run": "45088f04af78e11cec5407ff4652ea3ed2c14422"
+ },
+ "capnproto/capnproto": {
+  "url": "https://github.com/capnproto/capnproto.git",
+  "head_at_our_run": "851c45bb39c34c3f20f9d9ebe9f34a7e39109b6f"
+ },
+ "ceph/ceph": {
+  "url": "https://github.com/ceph/ceph.git",
+  "head_at_our_run": "e0a20147537e899a8d26f695bf4d86b266f868c9"
+ },
+ "cobbler/cobbler": {
+  "url": "https://github.com/cobbler/cobbler.git",
+  "head_at_our_run": "3794ee9341e714001c6209deecb081355c2936a9"
+ },
+ "cockpit-project/cockpit": {
+  "url": "https://github.com/cockpit-project/cockpit.git",
+  "head_at_our_run": "54742e64a3d64a7ba484e7df97aed28278c7acd5"
+ },
+ "drachtio/drachtio-server": {
+  "url": "https://github.com/drachtio/drachtio-server.git",
+  "head_at_our_run": "1c3586147b91192ef4d6eb3f944bd0b9f44a0e25"
+ },
+ "droolsjbpm/drools": {
+  "url": "https://github.com/droolsjbpm/drools.git",
+  "head_at_our_run": "c0a8f9557a14862dc61e04bfc12aacdab3f74d35"
+ },
+ "eclipse/mosquitto": {
+  "url": "https://github.com/eclipse/mosquitto.git",
+  "head_at_our_run": "6aaba32614eb1160ddbfeafd616f9f67e7914a41"
+ },
+ "facebook/hhvm": {
+  "url": "https://github.com/facebook/hhvm.git",
+  "head_at_our_run": "808f277ca53975eadb186476b39677e11acd9c8f"
+ },
+ "facebook/wangle": {
+  "url": "https://github.com/facebook/wangle.git",
+  "head_at_our_run": "ab25c8c58a444e62adb5ba9cb59aa25d4aa1fb45"
+ },
+ "getredash/redash": {
+  "url": "https://github.com/getredash/redash.git",
+  "head_at_our_run": "8f6b15d30da433ae881dd6376a38df17bb6c2663"
+ },
+ "git/git": {
+  "url": "https://github.com/git/git.git",
+  "head_at_our_run": "47ce80527c56f462cb97db4ca8125342204d3783"
+ },
+ "gocd/gocd": {
+  "url": "https://github.com/gocd/gocd.git",
+  "head_at_our_run": "70840a26206934c1157d83e5f8aad41955c3c908"
+ },
+ "google/guava": {
+  "url": "https://github.com/google/guava.git",
+  "head_at_our_run": "b30262d1bca73a10ca5095cfff41b201a47c1bdd"
+ },
+ "illumos/illumos-gate": {
+  "url": "https://github.com/illumos/illumos-gate.git",
+  "head_at_our_run": "9af51520e64083a38ff03b8fef0a5b48d9261352"
+ },
+ "inspircd/inspircd": {
+  "url": "https://github.com/inspircd/inspircd.git",
+  "head_at_our_run": "ef7a3178ff7864f067b117925f3c4edb19f7886e"
+ },
+ "intranda/goobi-viewer-core": {
+  "url": "https://github.com/intranda/goobi-viewer-core.git",
+  "head_at_our_run": "e5004d84059ab2aee741f2446d99d4d41e101817"
+ },
+ "krb5/krb5": {
+  "url": "https://github.com/krb5/krb5.git",
+  "head_at_our_run": "82a4224f07ad21c2a3e977c5c4651d7d30c6f1f0"
+ },
+ "landfillbaby/png2webp": {
+  "url": "https://github.com/landfillbaby/png2webp.git",
+  "head_at_our_run": "9c3ba220151f4d121f57ac25177fc9609108658a"
+ },
+ "libass/libass": {
+  "url": "https://github.com/libass/libass.git",
+  "head_at_our_run": "b2fe9d8770678a7b5271387d38c20657ebf3429a"
+ },
+ "libguestfs/libguestfs": {
+  "url": "https://github.com/libguestfs/libguestfs.git",
+  "head_at_our_run": "e3639587976f806e1a469329444fc79a1355be42"
+ },
+ "libuv/libuv": {
+  "url": "https://github.com/libuv/libuv.git",
+  "head_at_our_run": "096a02d14cb9d3de6d55a29ec02c4dfcb7643c7f"
+ },
+ "mariadb-corporation/mariadb-connector-c": {
+  "url": "https://github.com/mariadb-corporation/mariadb-connector-c.git",
+  "head_at_our_run": "b67b46044a159f02610b7814597ba077ffb021df"
+ },
+ "mdadams/jasper": {
+  "url": "https://github.com/mdadams/jasper.git",
+  "head_at_our_run": "5ce57f67e0011e0d2483992a5d77a092b1b64eb7"
+ },
+ "mlflow/mlflow": {
+  "url": "https://github.com/mlflow/mlflow.git",
+  "head_at_our_run": "ca40661cb54fd04461839d5b00b49e579d9118c9"
+ },
+ "mongodb/mongo": {
+  "url": "https://github.com/mongodb/mongo.git",
+  "head_at_our_run": "6d990baca59ce7cdddded93409e0266d1ac6a45a"
+ },
+ "mysql/mysql-server": {
+  "url": "https://github.com/mysql/mysql-server.git",
+  "head_at_our_run": "fcf22d38b9097f2edaf450c76957218c5f4af509"
+ },
+ "netty/netty": {
+  "url": "https://github.com/netty/netty.git",
+  "head_at_our_run": "086310cd93f4274723af8070902ccbdbdc4e1b7e"
+ },
+ "nginx/njs": {
+  "url": "https://github.com/nginx/njs.git",
+  "head_at_our_run": "7ea5e94fc3c5b1c6bb7e65f3631b52031d609081"
+ },
+ "nlnetlabs/unbound": {
+  "url": "https://github.com/nlnetlabs/unbound",
+  "head_at_our_run": "5ccee67af22022f93dfc2b6723146b399955a4a4"
+ },
+ "nltk/nltk": {
+  "url": "https://github.com/nltk/nltk.git",
+  "head_at_our_run": "e521ecafc410b0e014b953ad7d59324d16c20f9e"
+ },
+ "open-power/skiboot": {
+  "url": "https://github.com/open-power/skiboot.git",
+  "head_at_our_run": "b7e97db10a44a7afc37c5f746420a933b51dad48"
+ },
+ "openstack/nova": {
+  "url": "https://github.com/openstack/nova.git",
+  "head_at_our_run": "6710f10a0aa8a8fad2f03d865f0d1090044dab3c"
+ },
+ "openwrt/asu": {
+  "url": "https://github.com/openwrt/asu.git",
+  "head_at_our_run": "77c5636045b0aed0762727363be105b2a5fa47fd"
+ },
+ "pac4j/pac4j": {
+  "url": "https://github.com/pac4j/pac4j.git",
+  "head_at_our_run": "6b503d7d410926b0703420b503f35187b780e54d"
+ },
+ "pgjdbc/pgjdbc": {
+  "url": "https://github.com/pgjdbc/pgjdbc.git",
+  "head_at_our_run": "f171cd8af6fc5f341c765309af0c1ab0db6fbfb7"
+ },
+ "pjsip/pjproject": {
+  "url": "https://github.com/pjsip/pjproject.git",
+  "head_at_our_run": "b3ca8d109e3cbd8f8cd8b2bd4aef2acaa1679b6b"
+ },
+ "plougher/squashfs-tools": {
+  "url": "https://github.com/plougher/squashfs-tools.git",
+  "head_at_our_run": "db038ef265ed00bb17aaf695a72f9b0c3489eb20"
+ },
+ "projectatomic/bubblewrap": {
+  "url": "https://github.com/projectatomic/bubblewrap.git",
+  "head_at_our_run": "4df8ddc7f6bb2080637aa26bf7b205321f504bfc"
+ },
+ "pytorchlightning/pytorch-lightning": {
+  "url": "https://github.com/pytorchlightning/pytorch-lightning.git",
+  "head_at_our_run": "e1cfc4d1c48e91fab537783956b3d832fba9d56d"
+ },
+ "radareorg/radare2": {
+  "url": "https://github.com/radareorg/radare2.git",
+  "head_at_our_run": "596397d15faaa4decd7367a79e1b8f1a5cc28451"
+ },
+ "redis/redis": {
+  "url": "https://github.com/redis/redis.git",
+  "head_at_our_run": "669b2a1316f5b35ecf964281b77c054ff28dc934"
+ },
+ "renesas-rcar/arm-trusted-firmware": {
+  "url": "https://github.com/renesas-rcar/arm-trusted-firmware.git",
+  "head_at_our_run": "b5ad4738d907ce3e98586b453362db767b86f45d"
+ },
+ "rizinorg/rizin": {
+  "url": "https://github.com/rizinorg/rizin.git",
+  "head_at_our_run": "c329b50b1ce87e32168f46e8a29d019b747c4117"
+ },
+ "rpm-software-management/rpm": {
+  "url": "https://github.com/rpm-software-management/rpm.git",
+  "head_at_our_run": "2eab2d335848b92aa1f8239d9665435ab45d08b8"
+ },
+ "saleor/saleor": {
+  "url": "https://github.com/saleor/saleor.git",
+  "head_at_our_run": "6e2dc35d0cbc7de85ce3503d5e872e2f672ba70e"
+ },
+ "samtools/htslib": {
+  "url": "https://github.com/samtools/htslib.git",
+  "head_at_our_run": "575276ce90fed20c3b25662e27753e51ec3244e4"
+ },
+ "spacewalkproject/spacewalk": {
+  "url": "https://github.com/spacewalkproject/spacewalk.git",
+  "head_at_our_run": "d25f80a669aefaad96234e37eb145fd9c8839b80"
+ },
+ "sqlite/sqlite": {
+  "url": "https://github.com/sqlite/sqlite.git",
+  "head_at_our_run": "1eca07ed7386da8e8b927aff393f7836b5de64ba"
+ },
+ "uclouvain/openjpeg": {
+  "url": "https://github.com/uclouvain/openjpeg.git",
+  "head_at_our_run": "8314119b067c0fc77834731168daaebd379fdb12"
+ },
+ "wildfly-security/wildfly-elytron": {
+  "url": "https://github.com/wildfly-security/wildfly-elytron.git",
+  "head_at_our_run": "00d3cef07deaede4c7c4e0a7f940366d8bb1972b"
+ },
+ "xwiki/xwiki-platform": {
+  "url": "https://github.com/xwiki/xwiki-platform.git",
+  "head_at_our_run": "5ef97ae3e43dafcf5a01d636f9b1e6e44facc10c"
+ },
+ "yt-dlp/yt-dlp": {
+  "url": "https://github.com/yt-dlp/yt-dlp.git",
+  "head_at_our_run": "bbc809a1161d3bfca51fa36f59dda35556ee85a0"
+ },
+ "zopefoundation/zope": {
+  "url": "https://github.com/zopefoundation/Zope.git",
+  "head_at_our_run": "ec26743086c3d4efcf4c0af7ac72905890e9ce25"
+ }
+}

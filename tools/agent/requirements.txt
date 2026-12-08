@@ -1,0 +1,9 @@
+# Phase-2 agentic path (tools/agent/run_agent.py) — install into a Python venv, e.g.:
+#   python3.12 -m venv .venv-agent && .venv-agent/bin/pip install -r tools/agent/requirements.txt
+# The two local code-search tools (extract_function_with_info, search_variable) run offline.
+# GitHub (get_issue) and Firecrawl (firecrawl_scrape) are optional and need Node.js (npx) + API keys.
+langchain>=1.0
+langgraph>=1.0
+langchain-openai>=1.0
+langchain-mcp-adapters>=0.3
+mcp>=1.0
