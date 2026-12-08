@@ -7,6 +7,10 @@ introduced a new defect). When such a future commit exists, `C1` was a *bad patc
 still leaves the hole open, the bug is a lingering, still-exploitable zero-day. Under the hood this is the
 three-phase pipeline from Section 3 of the paper.
 
+**Paper:** Zhengsong Zhang and Haipeng Cai. *PatchAudit: Uncovering Faulty Security Patches and Lingering
+Zero-Days at Scale.* In Proceedings of the 2026 ACM SIGSAC Conference on Computer and Communications Security
+(CCS '26), pages 955–969. https://doi.org/10.1145/3830454.3846785
+
 This is the only README in the artifact. It is organized around the four evaluation goals — **Availability**,
 **Functionality**, **Reusability**, and **Reproducibility** — after a one-time **Setup**; reference material
 (running without Docker, troubleshooting) follows.
@@ -350,3 +354,23 @@ creation is denied under an AppArmor-restricted kernel.
   already maps to your user.
 - Timeouts: `INDEX_TIMEOUT=150` (function indexing), `CODEQL_QUERY_TIMEOUT=60` (per query) and the per-case cap in
   `run_agent.py` keep a case from hanging; all are environment-overridable.
+
+---
+
+## Citation
+
+If you use PatchAudit or BadPatch-Bench, please cite the paper:
+
+```bibtex
+@inproceedings{zhang2026patchaudit,
+  title     = {PatchAudit: Uncovering Faulty Security Patches and Lingering Zero-Days at Scale},
+  author    = {Zhang, Zhengsong and Cai, Haipeng},
+  booktitle = {Proceedings of the 2026 ACM SIGSAC Conference on Computer and Communications Security (CCS '26)},
+  publisher = {ACM},
+  year      = {2026},
+  pages     = {955--969},
+  doi       = {10.1145/3830454.3846785}
+}
+```
+
+The artifact itself is archived at https://doi.org/10.5281/zenodo.23654079.
