@@ -1,4 +1,4 @@
-# PatchAudit Artifact
+# PatchAudit
 
 PatchAudit audits security patches. You give it a CVE's initial fix — commit `C1` — and a later commit `Ci`,
 and it tells you whether `Ci` is a **future commit**: a later commit that had to keep fixing the same problem
@@ -11,14 +11,26 @@ three-phase pipeline from Section 3 of the paper.
 Zero-Days at Scale.* In Proceedings of the 2026 ACM SIGSAC Conference on Computer and Communications Security
 (CCS '26), pages 955–969. https://doi.org/10.1145/3830454.3846785
 
-This is the only README in the artifact. It is organized around the four evaluation goals — **Availability**,
-**Functionality**, **Reusability**, and **Reproducibility** — after a one-time **Setup**; reference material
-(running without Docker, troubleshooting) follows.
+**Where everything is.** This repository carries the code and BadPatch-Bench. The complete artifact — including the
+fine-tuned adapters, the measurement-study data behind Sections 2 and 6, the zero-day proofs-of-concept, our own
+evaluation run and the pre-built analysis image — is archived on Zenodo: https://doi.org/10.5281/zenodo.23654079
+(v1.0.2). Please cite the Zenodo record for the data, results and environment.
 
-**Where everything is.** The complete artifact is archived on Zenodo — https://doi.org/10.5281/zenodo.23654079
-(v1.0.2): the code, BadPatch-Bench, the fine-tuned adapters, the measurement-study data behind Sections 2 and 6,
-the zero-day proofs-of-concept, our own evaluation run, and the pre-built analysis image. The GitHub repository
-carries only the code and BadPatch-Bench; please cite the Zenodo record for the data, results and environment.
+---
+## What is in this repository
+
+- **`tools/`** — the pipeline and its entry points: `run_case.sh` (one case), `run_benchmark.py` (the whole test
+  set) and `vllm_server.sh` (the model server); `tools/agent/` is the Phase-2 agent and its MCP code-search tools.
+- **`docker/`** — the `Dockerfile` of the analysis image (pinned Joern / CodeQL / Semgrep) and a `docker-compose.yml`
+  wiring it to the model server.
+- **`models/`** — the configs of the two LoRA adapters over `Qwen/Qwen3-14B` (`phase1_lora/`, `phase2_lora/`); the
+  weights are downloaded in Setup, the base model on first start.
+- **`data/`** — **BadPatch-Bench**: `badpatch_bench_*.jsonl`, one `(C1, Ci)` pair per line, split into training and a
+  project-disjoint test set; `cve_meta.json` and `repos.json` carry the CVE descriptions and repository pins the
+  benchmark script needs.
+- **`examples/`** — two ready-to-run cases, each a `case.json` plus an `expected/` reference output.
+- **`evaluation_reproduction/score_llm_responses.py`** — the scorer that turns a benchmark run into pair- and
+  patch-level metrics.
 
 ---
 
@@ -34,15 +46,17 @@ carries only the code and BadPatch-Bench; please cite the Zenodo record for the 
 | Docker with GPU access | model server + analysis | NVIDIA CDI (rootless, see below) or the standard runtime (`--gpus all`); `vllm_server.sh` auto-detects. The model server can also run from a host `pip install vllm` (`DOCKER=0`), and the analysis from a host toolchain (`tools/install_host.sh`) — see *Run without Docker*. |
 | `OPENAI_API_KEY` | the Phase-3 GPT-5 judge | required — the paper's results use GPT-5 as the verification judge |
 
-**Three one-time downloads on the first run (~55 GB total, then cached).** Fetch them up front so nothing stalls
-mid-run (each is skipped once present):
+**One-time downloads (~56 GB total, then cached).** Fetch them up front so nothing stalls mid-run (each is skipped
+once present):
 
 ```bash
-chmod +x tools/*.sh tools/agent/*.sh          # once, from the artifact root: a Hugging Face / Zenodo download does
-                                              #   not preserve executable bits (the Docker image sets them itself)
+git clone https://github.com/confidentzzzs/PatchAudit && cd PatchAudit
 docker pull vllm/vllm-openai:v0.8.5.post1     # the GPU model server (~26 GB, public — from Docker Hub)
-tools/get_model.sh base                       # base Qwen/Qwen3-14B (~28 GB, public HF — no token); the two fine-tuned
-                                              #   adapters ship in models/ and are attached to it at serve time
+tools/get_model.sh base                       # base Qwen/Qwen3-14B (~28 GB, public HF — no token)
+# the two fine-tuned LoRA adapters (~0.5 GB) are not in this repository: take models/phase1_lora/ and
+# models/phase2_lora/ from patchaudit_release.tar.gz in the Zenodo record (https://doi.org/10.5281/zenodo.23654079)
+tar -xzf patchaudit_release.tar.gz --strip-components=1 \
+    patchaudit_release/models/phase1_lora patchaudit_release/models/phase2_lora
 docker build -f docker/Dockerfile -t patchaudit-analysis:latest .   # the analysis image (~8 GB)
 docker run --rm --entrypoint bash patchaudit-analysis:latest /patchaudit/tools/check_env.sh   # 13 OK, 0 missing
 ```
@@ -80,46 +94,10 @@ commands below do exactly that, so compose is never required).
 
 ---
 
-## Availability
+## Run the worked example (Django, CVE-2021-31542)
 
-Everything the paper builds on is in this artifact: the source code, the fine-tuned models, the benchmark and
-measurement-study data, the worked examples, and the zero-day proofs-of-concept. The fine-tuned model is also
-published on a **public** HuggingFace repo (`zhcharyzhang/patchaudit-phase2`), so it can be pulled without
-credentials.
-
-| what | where | in the paper |
-|---|---|---|
-| The Phase 1–3 pipeline (source) | `tools/` | Section 3 |
-| Analysis environment (pinned Joern / CodeQL / Semgrep) | `docker/` | Section 5 |
-| Fine-tuned models (Phase-1 + Phase-2 adapters) | `models/` + public HF repo | Section 5.1 |
-| **BadPatch-Bench** — the evaluation dataset | `data/badpatch_bench_*.jsonl` | Table 1 |
-| End-to-end results of the test set + the scorer | `evaluation_reproduction/` | Tables 2, 3 |
-| Measurement-study data + figure/table scripts | `data/reproduce/` | Figures 4–6, 12, 13; Tables 4–6 |
-| The re-exploitation cases | `data/reproduce/reexploitation_cases.json` | Section 6, Figure 12 |
-| Two worked examples | `examples/` | Figure 10 |
-| The zero-day proofs-of-concept | `data/zero_day_pocs/` | Section 6 |
-
-- **`tools/`** — the pipeline and its entry points: `run_case.sh` (one case), `run_benchmark.py` (the whole test
-  set) and `vllm_server.sh` (the model server); `tools/agent/` is the Phase-2 agent.
-- **`docker/`** — the `Dockerfile` of the analysis image and a `docker-compose.yml` wiring it to the model server.
-- **`models/`** — the two LoRA adapters over `Qwen/Qwen3-14B` (`phase1_lora/`, `phase2_lora/`); the base model is
-  downloaded on first start.
-- **`data/badpatch_bench_*.jsonl`** — the benchmark, one `(C1, Ci)` pair per line, split into training and a
-  project-disjoint test set; `cve_meta.json` and `repos.json` carry the CVE descriptions and repository pins the
-  benchmark script needs.
-- **`data/reproduce/`** — the measurement-study data and the scripts that regenerate the paper's figures and tables.
-- **`data/zero_day_pocs/`** — one directory per zero-day with the exploit and a root-cause report (for verification
-  and defensive research only).
-- **`examples/`** — two ready-to-run cases, each a `case.json` plus an `expected/` reference output.
-- **`evaluation_reproduction/`** — a complete `run_benchmark.py` run over the test set and the scorer that turns it
-  into Tables 2/3.
-
----
-
-## Functionality
-
-To demonstrate that the artifact is functional, we reproduce the exact example the paper walks through in
-**Figure 10** — the Django directory-traversal bad patch — end to end, from the raw commits to the final verdict.
+The example the paper walks through in **Figure 10** — the Django directory-traversal bad patch — end to end, from
+the raw commits to the final verdict.
 
 The story the tool has to recover: `C1` (`0b79eb36`, "Tightened path & file name sanitation") adds a
 `validate_file_name()` helper in `django/core/files/utils.py`, called from `django/db/models/fields/files.py`
@@ -150,10 +128,10 @@ got, kept for comparison.
 
 ---
 
-## Reusability
+## Run it on your own CVE
 
-To demonstrate that the artifact is reusable, we apply it to a CVE the study never saw and show how to point it
-at any CVE of your own. `CVE-2026-44889` (Pylons/WebOb, an open redirect through the `Location` header) was
+A second example, on a CVE the study never saw, and then how to point the tool at any CVE of your own.
+`CVE-2026-44889` (Pylons/WebOb, an open redirect through the `Location` header) was
 patched, re-patched and re-advised in 2026, after the study was frozen, so none of it is in a paper table.
 
 - **The initial patch.** `C1 = 2b9fbeda` strips tab/CR/LF from the redirect target before the existing scheme /
@@ -172,9 +150,8 @@ docker run --rm --network host -e OPENAI_API_KEY -e VLLM_BASE_URL=http://localho
 This is a **discovery-mode** run (`later_commits: "all"`): the tool is told only `C1` and scans every commit
 after it. **Our result** (`examples/case_CVE-2026-44889/expected/`): the eight other code-touching commits after
 `C1` are labeled `not-future-commit` and `a6c14229` (`C2`) is labeled `future-commit` — matching the manual
-finding. The run writes the per-commit trace to `examples/case_CVE-2026-44889/result/phase23_loop.agent.jsonl`;
-six of our recorded runs are in `examples/case_CVE-2026-44889/runs/`. As above, this is what our runs produced;
-yours is not guaranteed to be identical.
+finding. The run writes the per-commit trace to `examples/case_CVE-2026-44889/result/phase23_loop.agent.jsonl`. As
+above, this is what our run produced; yours is not guaranteed to be identical.
 
 **Adapt it to any other CVE** — drop a new `examples/case_<CVE>/case.json`, clone the repository to
 `repos/<repo>` and mount it at `repo_path` (nothing about the repo is shipped — only the commit hashes are needed):
@@ -209,39 +186,7 @@ yours is not guaranteed to be identical.
 
 ---
 
-## Reproducibility
-
-The paper has two kinds of results, and the artifact reproduces each from its own directory: the **empirical
-study** (Sections 2 and 6: Figures 4–6, 12, 13 and Tables 4–6, plus the zero-day PoCs) from `data/reproduce/` and
-`data/zero_day_pocs/`, and the **evaluation** (Tables 2 and 3) from `tools/run_benchmark.py` and
-`evaluation_reproduction/`.
-
-### 1. Empirical study (Sections 2 and 6)
-
-`data/reproduce/` contains the measurement-study data, the scripts that turn it into the paper's figures and
-tables, and the rendered `.tex`/`.pdf` outputs to diff against. Each script reads its inputs from its own directory
-and overwrites its own output; no GPU or API key is needed:
-
-```bash
-pip install matplotlib numpy pandas
-cd data/reproduce
-python3 generate_fig4.py   # Fig. 4  — bad-patch year distribution      → fig4_year_dist.tex
-python3 generate_fig5.py   # Fig. 5  — CWE distribution                 → fig5_cwe_dist.tex
-python3 generate_fig6.py   # Fig. 6  — C1-metric violins                → fig6_3types_6params.pdf
-python3 generate_fig12.py  # Fig. 12 — re-exploitation timeline         → fig12_reexploitation_timeline.tex
-python3 generate_fig13.py  # Fig. 13 — C2-metric violins                → fig13_2types_3params.pdf
-python3 generate_table4.py # Table 4 — bad patches before vs. since 2020 → table4_before_after_2020.tex
-python3 generate_table5.py # Table 5 — failure-cause taxonomy           → table5_failure_cause_taxonomy.tex
-python3 generate_table6.py # Table 6 — defect severity                  → table6_consequence_severity.tex
-```
-
-The zero-day proofs-of-concept of Section 6 are in `data/zero_day_pocs/<CVE>/`, one directory per CVE with its own
-`readme.md`/`description.md` (which patch was faulty and why, affected version, how to run). They are for
-**verification of the paper's findings and defensive research only**; cases still present in the latest release
-were handled under responsible disclosure. Do not run them against systems you do not own or are not authorized to
-test.
-
-### 2. Evaluation (Tables 2 and 3)
+## Run the benchmark (BadPatch-Bench)
 
 `tools/run_benchmark.py` is the single end-to-end script. For every `(C1, Ci)` pair of the held-out test set
 `data/badpatch_bench_test.jsonl` it clones the repository, builds the slices, runs the static analyzers, runs
@@ -275,16 +220,16 @@ pair runs the full three-round loop, and the results are not comparable to the p
 smoke test only). Outputs: `bench_cases/<CVE>__<ci10>/` (slices, static reports and the full Phase 1/2/3 trace) and
 `evaluation_reproduction/llm_responses_<tag>/` (one JSON per test pair) with its `.summary.jsonl`.
 
-**Scoring our rerun without running anything.** `evaluation_reproduction/llm_responses_rerun1/` is the output of
-exactly this command from our own rerun (bf16 on 2 × RTX A5000 24 GB, GPT-5 judge). The scorer is plain Python 3
-with no dependencies, so from the artifact root, with no GPU, model server or API key:
+**Scoring.** The scorer is plain Python 3 with no dependencies; it runs on any `llm_responses_<tag>/` with no GPU,
+model server or API key:
 
 ```bash
-python3 evaluation_reproduction/score_llm_responses.py --responses evaluation_reproduction/llm_responses_rerun1 -v
+python3 evaluation_reproduction/score_llm_responses.py --responses evaluation_reproduction/llm_responses_rerun2 -v
 ```
 
 prints the pair- and patch-level TP/FP/FN/TN and Accuracy/Precision/Recall/F1 of that run (`-v` adds the per-patch
-FN/FP list). Run it on your own `llm_responses_<tag>/` the same way to compare.
+FN/FP list). Our own run over the test set (bf16 on 2 × RTX A5000 24 GB, GPT-5 judge) is in the Zenodo record as
+`evaluation_reproduction/llm_responses_rerun1/`, to compare against.
 
 ---
 
